@@ -110,3 +110,19 @@ export function useSnoozePlan() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
   })
 }
+
+/** Planı siler. scope 'following': aynı serideki bu günden sonraki (dahil) tüm planlar. */
+export function useDeletePlan() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async ({ plan, scope }: { plan: Plan; scope: 'one' | 'following' }) => {
+      const query = supabase.from('plans').delete()
+      const { error } =
+        scope === 'following' && plan.series_id
+          ? await query.eq('series_id', plan.series_id).gte('date', plan.date)
+          : await query.eq('id', plan.id)
+      if (error) throw error
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
+  })
+}

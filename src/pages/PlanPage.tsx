@@ -1,7 +1,8 @@
-import { CalendarClock, Check, ExternalLink, MapPin, Pencil, Undo2 } from 'lucide-react'
+import { CalendarClock, Check, ExternalLink, MapPin, Pencil, Trash2, Undo2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
+import { DeletePlanSheet } from '@/components/DeletePlanSheet'
 import { ErrorState } from '@/components/QueryStates'
 import { SnoozeSheet } from '@/components/SnoozeSheet'
 import { Button } from '@/components/ui/button'
@@ -18,6 +19,7 @@ export function PlanPage() {
   const { openEdit } = usePlanSheet()
   const setDone = useSetPlanDone()
   const [snoozeOpen, setSnoozeOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
 
   if (isPending) return <Skeleton className="m-4 h-40 rounded-xl" />
   if (isError) return <ErrorState onRetry={() => void refetch()} />
@@ -141,6 +143,17 @@ export function PlanPage() {
           </div>
         )}
       </dl>
+
+      <Button
+        type="button"
+        variant="outline"
+        className="h-12 gap-2 text-base text-destructive"
+        onClick={() => setDeleteOpen(true)}
+      >
+        <Trash2 className="size-5" aria-hidden />
+        Planı sil
+      </Button>
+      <DeletePlanSheet plan={plan} open={deleteOpen} onOpenChange={setDeleteOpen} />
     </div>
   )
 }
