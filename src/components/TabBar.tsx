@@ -1,4 +1,4 @@
-import { CalendarDays, CalendarRange, Settings, Sun } from 'lucide-react'
+import { CalendarDays, BarChart3, CalendarRange, Settings, Sun } from 'lucide-react'
 import { NavLink } from 'react-router'
 
 import { cn } from '@/lib/utils'
@@ -7,6 +7,7 @@ const tabs = [
   { to: '/', label: 'Bugün', icon: Sun, end: true },
   { to: '/hafta', label: 'Hafta', icon: CalendarRange, end: false },
   { to: '/takvim', label: 'Takvim', icon: CalendarDays, end: false },
+  { to: '/istatistik', label: 'İstatistik', icon: BarChart3, end: false },
   { to: '/ayarlar', label: 'Ayarlar', icon: Settings, end: false },
 ] as const
 
@@ -16,7 +17,7 @@ export function TabBar() {
       aria-label="Ana gezinme"
       className="shrink-0 border-t bg-background/95 pb-safe-bottom backdrop-blur"
     >
-      <ul className="grid grid-cols-4 pl-safe-left pr-safe-right">
+      <ul className="grid grid-cols-5 pl-safe-left pr-safe-right">
         {tabs.map(({ to, label, icon: Icon, end }) => (
           <li key={to}>
             <NavLink

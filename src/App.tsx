@@ -8,6 +8,7 @@ import { queryClient } from '@/lib/query-client'
 import { CalendarPage } from '@/pages/CalendarPage'
 import { PairPage } from '@/pages/PairPage'
 import { PlanPage } from '@/pages/PlanPage'
+import { StatsPage } from '@/pages/StatsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TodayPage } from '@/pages/TodayPage'
 import { WeekPage } from '@/pages/WeekPage'
@@ -25,6 +26,7 @@ export default function App() {
                 <Route path="hafta" element={<WeekPage />} />
                 <Route path="takvim" element={<CalendarPage />} />
                 <Route path="plan/:id" element={<PlanPage />} />
+                <Route path="istatistik" element={<StatsPage />} />
                 <Route path="ayarlar" element={<SettingsPage />} />
               </Route>
             </Route>
