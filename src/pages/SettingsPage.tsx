@@ -2,6 +2,8 @@ import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
 import { useFieldArray, useForm } from 'react-hook-form'
 
+import { usePush, type PushStatus } from '@/lib/push'
+
 import { ErrorState } from '@/components/QueryStates'
 import { Button } from '@/components/ui/button'
 import { Field, Input } from '@/components/ui/field'
@@ -26,7 +28,49 @@ export function SettingsPage() {
   if (!data) {
     return <p className="p-4 text-center text-muted-foreground">Ayarlar bulunamadı.</p>
   }
-  return <SettingsForm row={data} />
+  return (
+    <>
+      <NotificationsSection />
+      <SettingsForm row={data} />
+    </>
+  )
+}
+
+const PUSH_MESSAGES: Record<PushStatus, string> = {
+  unsupported:
+    "Bu tarayıcı bildirimleri desteklemiyor. iPhone'da uygulamayı Paylaş → Ana Ekrana Ekle ile ekleyip oradan aç.",
+  unconfigured: 'Bildirim anahtarı tanımlı değil (VITE_VAPID_PUBLIC_KEY).',
+  denied: 'Bildirim izni reddedilmiş. Cihaz ayarlarından Vervet için izin ver.',
+  off: 'Bu cihazda bildirimler kapalı.',
+  on: 'Bu cihazda bildirimler açık.',
+}
+
+function NotificationsSection() {
+  const { status, busy, error, enable, disable } = usePush()
+  const canToggle = status === 'off' || status === 'on'
+
+  return (
+    <div className="px-4 pt-4">
+      <Section title="Bildirimler" hint={PUSH_MESSAGES[status]}>
+        {canToggle && (
+          <Button
+            type="button"
+            variant={status === 'on' ? 'outline' : 'default'}
+            className="h-12 text-base"
+            disabled={busy}
+            onClick={() => void (status === 'on' ? disable() : enable())}
+          >
+            {status === 'on' ? 'Bildirimleri kapat' : 'Bildirimleri aç'}
+          </Button>
+        )}
+        {error && (
+          <p role="alert" className="text-sm text-destructive">
+            İşlem tamamlanamadı. Tekrar dene.
+          </p>
+        )}
+      </Section>
+    </div>
+  )
 }
 
 function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {

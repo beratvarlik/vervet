@@ -123,3 +123,21 @@ Telefon kaybı ya da link sızıntısı durumunda:
    (varsayılan 1 saat) kadar daha geçerli kalabilir; acil durumda **Authentication → JWT Keys**
    üzerinden anahtarı döndür.
 3. Yeni eşleme linkiyle cihazını yeniden eşleştir.
+
+## Bildirimler (Web Push) — canlıya alırken
+
+1. VAPID anahtarı üret: `pnpm dlx web-push generate-vapid-keys`.
+   Public key → `VITE_VAPID_PUBLIC_KEY` (`.env.local` ve Vercel). Private key asla istemciye girmez.
+2. Fonksiyon secret'ları:
+   ```bash
+   pnpm exec supabase secrets set VAPID_PUBLIC_KEY="..." VAPID_PRIVATE_KEY="..." \
+     VAPID_SUBJECT="mailto:<e-postan>" CRON_SECRET="<rastgele bir değer>" --project-ref <proje-ref>
+   pnpm exec supabase functions deploy notify --no-verify-jwt --project-ref <proje-ref>
+   ```
+3. Migration'ları uygula: `pnpm exec supabase db push` (taşıma fonksiyonu dahil).
+4. `supabase/sql/schedule_notify.sql` içindeki `<PROJE_REF>` ve `<CRON_SECRET>`'i doldurup SQL Editor'de bir kez çalıştır.
+5. iPhone'da uygulamayı ana ekrana ekle, Ayarlar → Bildirimleri aç.
+
+Davranış: özetler Ayarlar'daki saatlerde (10 dk tolerans), plan hatırlatmaları kategori süresine göre
+başlamadan önce, ödeme hatırlatmaları "kaç gün önce" ayarına göre o gün 09:00'dan sonra bir kez gelir.
+Sessiz saatlerde gönderilmez; plan henüz başlamadıysa sessiz saat bitince hatırlatma gider.
