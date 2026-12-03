@@ -1,3 +1,4 @@
+import { addMonths, addWeeks, addYears, format, parseISO } from 'date-fns'
 import { z } from 'zod'
 
 import { CATEGORIES, CATEGORY_ORDER } from '@/lib/categories'
@@ -32,6 +33,33 @@ function isValidUrl(raw: string): boolean {
   }
 }
 
+export const MAX_OCCURRENCES = 120
+
+export type Repeat = 'none' | 'weekly' | 'monthly' | 'yearly'
+
+export const REPEAT_LABELS: Record<Exclude<Repeat, 'none'>, string> = {
+  weekly: 'Haftalık',
+  monthly: 'Aylık',
+  yearly: 'Yıllık',
+}
+
+/**
+ * İlk günden bitiş gününe (dahil) tekrar günleri. Ay sonu taşmaları o ayın son gününe çekilir
+ * (31'i olan plan Şubat'ta 28'ine düşer, Mart'ta yine 31'ine döner).
+ */
+export function repeatDates(start: string, repeat: Repeat, until: string): string[] {
+  if (repeat === 'none') return [start]
+  const base = parseISO(start)
+  const add = { weekly: addWeeks, monthly: addMonths, yearly: addYears }[repeat]
+  const out: string[] = []
+  for (let i = 0; i <= MAX_OCCURRENCES; i++) {
+    const d = format(add(base, i), 'yyyy-MM-dd')
+    if (d > until) break
+    out.push(d)
+  }
+  return out
+}
+
 export const planFormSchema = z
   .object({
     title: z.string().trim().min(1, 'Başlık gerekli').max(120, 'En fazla 120 karakter'),
@@ -43,6 +71,8 @@ export const planFormSchema = z
     location: z.string().max(200, 'En fazla 200 karakter'),
     url: z.string().refine((v) => v.trim() === '' || isValidUrl(v), 'Geçerli bir link gir'),
     amount: z.string(),
+    repeat: z.enum(['none', 'weekly', 'monthly', 'yearly']),
+    repeatUntil: z.string(),
   })
   .superRefine((v, ctx) => {
     if (v.endTime && !v.startTime) {
@@ -53,6 +83,19 @@ export const planFormSchema = z
     const hasAmount = CATEGORIES[v.category as keyof typeof CATEGORIES]?.hasAmount
     if (hasAmount && v.amount.trim() && parseAmount(v.amount) === null) {
       ctx.addIssue({ code: 'custom', path: ['amount'], message: 'Geçerli bir tutar gir' })
+    }
+    if (v.category === 'duzenli_odeme' && v.repeat !== 'none') {
+      if (!isValidISODate(v.repeatUntil)) {
+        ctx.addIssue({ code: 'custom', path: ['repeatUntil'], message: 'Bitiş gününü seç' })
+      } else if (v.repeatUntil < v.date) {
+        ctx.addIssue({ code: 'custom', path: ['repeatUntil'], message: 'Bitiş, ilk günden önce olamaz' })
+      } else if (repeatDates(v.date, v.repeat, v.repeatUntil).length > MAX_OCCURRENCES) {
+        ctx.addIssue({
+          code: 'custom',
+          path: ['repeatUntil'],
+          message: `En fazla ${MAX_OCCURRENCES} tekrar eklenebilir`,
+        })
+      }
     }
   })
 
@@ -69,6 +112,8 @@ export function emptyFormValues(date: string): PlanFormValues {
     location: '',
     url: '',
     amount: '',
+    repeat: 'none',
+    repeatUntil: '',
   }
 }
 
@@ -83,11 +128,15 @@ export function planToFormValues(plan: Plan): PlanFormValues {
     location: plan.location ?? '',
     url: plan.url ?? '',
     amount: plan.amount === null ? '' : String(plan.amount).replace('.', ','),
+    repeat: 'none',
+    repeatUntil: '',
   }
 }
 
 /** Form -> DB satırı (owner_id'yi DB varsayılanı auth.uid() doldurur). */
-export function formValuesToRow(v: PlanFormValues): Omit<TablesInsert<'plans'>, 'owner_id'> {
+export function formValuesToRow(
+  v: PlanFormValues,
+): Omit<TablesInsert<'plans'>, 'owner_id'> {
   const category = v.category as keyof typeof CATEGORIES
   const hasAmount = CATEGORIES[category].hasAmount
   const startTime = v.startTime || null

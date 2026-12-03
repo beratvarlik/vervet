@@ -1,4 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
+import { addMonths, addWeeks, addYears, format, parseISO } from 'date-fns'
 import { useEffect } from 'react'
 import { Controller, useForm } from 'react-hook-form'
 
@@ -15,6 +16,8 @@ import { CATEGORIES, CATEGORY_ORDER, type PlanCategory } from '@/lib/categories'
 import { formatDayLongISO } from '@/lib/date'
 import {
   emptyFormValues,
+  REPEAT_LABELS,
+  repeatDates,
   planFormSchema,
   planToFormValues,
   type PlanFormValues,
@@ -22,6 +25,12 @@ import {
 import { useSavePlan } from '@/lib/plan-mutations'
 import type { Plan } from '@/lib/plans'
 import { cn } from '@/lib/utils'
+
+function defaultRepeatUntil(date: string, repeat: 'weekly' | 'monthly' | 'yearly'): string {
+  const base = parseISO(date || format(new Date(), 'yyyy-MM-dd'))
+  const end = repeat === 'weekly' ? addWeeks(base, 12) : repeat === 'monthly' ? addMonths(base, 11) : addYears(base, 2)
+  return format(end, 'yyyy-MM-dd')
+}
 
 export type PlanSheetTarget =
   | { mode: 'create'; date: string }
@@ -56,6 +65,14 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
   const category = watch('category') as PlanCategory
   const startTime = watch('startTime')
   const hasAmount = CATEGORIES[category].hasAmount
+  const repeat = watch('repeat')
+  const repeatUntil = watch('repeatUntil')
+  const date = watch('date')
+  const showRepeat = !isEdit && category === 'duzenli_odeme'
+  const repeatCount =
+    showRepeat && repeat !== 'none' && repeatUntil >= date && repeatUntil
+      ? repeatDates(date, repeat, repeatUntil).length
+      : 0
 
   // Saat silinirse bitiş saati de anlamsız olur.
   useEffect(() => {
@@ -125,6 +142,59 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
         <Field label="Gün" htmlFor="plan-date" error={errors.date?.message}>
           <Input id="plan-date" type="date" aria-invalid={!!errors.date} {...register('date')} />
         </Field>
+
+        {showRepeat && (
+          <>
+            <Controller
+              control={control}
+              name="repeat"
+              render={({ field }) => (
+                <fieldset className="flex flex-col gap-1.5">
+                  <legend className="mb-1.5 text-sm font-medium text-muted-foreground">Periyot</legend>
+                  <div className="flex flex-wrap gap-2">
+                    {(['none', 'weekly', 'monthly', 'yearly'] as const).map((r) => (
+                      <button
+                        key={r}
+                        type="button"
+                        aria-pressed={field.value === r}
+                        onClick={() => {
+                          field.onChange(r)
+                          if (r !== 'none' && !repeatUntil) {
+                            setValue('repeatUntil', defaultRepeatUntil(date, r))
+                          }
+                        }}
+                        className={cn(
+                          'inline-flex min-h-11 items-center rounded-full border px-3.5 text-sm font-medium transition-colors',
+                          field.value === r
+                            ? 'border-transparent bg-primary text-primary-foreground'
+                            : 'bg-background text-foreground',
+                        )}
+                      >
+                        {r === 'none' ? 'Tek seferlik' : REPEAT_LABELS[r]}
+                      </button>
+                    ))}
+                  </div>
+                </fieldset>
+              )}
+            />
+            {repeat !== 'none' && (
+              <Field label="Şu güne kadar tekrarla" htmlFor="plan-repeat-until" error={errors.repeatUntil?.message}>
+                <Input
+                  id="plan-repeat-until"
+                  type="date"
+                  min={date}
+                  aria-invalid={!!errors.repeatUntil}
+                  {...register('repeatUntil')}
+                />
+              </Field>
+            )}
+            {repeatCount > 0 && (
+              <p className="-mt-2 text-sm text-muted-foreground">
+                Takvime {repeatCount} plan eklenecek.
+              </p>
+            )}
+          </>
+        )}
 
         <div className="grid grid-cols-2 gap-3">
           <Field label="Başlangıç (opsiyonel)" htmlFor="plan-start" error={errors.startTime?.message}>

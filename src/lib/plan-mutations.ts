@@ -1,8 +1,47 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { formValuesToRow, type PlanFormValues } from '@/lib/plan-form'
+import { formValuesToRow, repeatDates, type PlanFormValues } from '@/lib/plan-form'
 import type { Plan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
+
+/** Düzenli ödeme: bir series satırı + dönemdeki her gün için bir plan ekler. */
+async function insertRecurring(
+  values: PlanFormValues,
+  row: ReturnType<typeof formValuesToRow>,
+): Promise<Plan> {
+  const dates = repeatDates(values.date, values.repeat as 'weekly' | 'monthly' | 'yearly', values.repeatUntil)
+  const { data: series, error: seriesError } = await supabase
+    .from('series')
+    .insert({
+      title: row.title,
+      category: 'duzenli_odeme',
+      start_time: row.start_time,
+      end_time: row.end_time,
+      details: row.details,
+      location: row.location,
+      url: row.url,
+      amount: row.amount,
+      frequency: values.repeat === 'weekly' ? 'weekly' : 'monthly',
+      interval_n: values.repeat === 'yearly' ? 12 : 1,
+      day_of_month: values.repeat === 'weekly' ? null : Number(values.date.slice(8, 10)),
+      starts_on: values.date,
+      ends_on: values.repeatUntil,
+    })
+    .select('id')
+    .single()
+  if (seriesError) throw seriesError
+
+  const { data, error } = await supabase
+    .from('plans')
+    .insert(dates.map((date) => ({ ...row, date, series_id: series.id })))
+    .select()
+    .order('date')
+  if (error) {
+    await supabase.from('series').delete().eq('id', series.id)
+    throw error
+  }
+  return data[0]
+}
 
 /** Yeni plan ekler (id yok) ya da mevcut planı günceller (id var). */
 export function useSavePlan() {
@@ -10,6 +49,9 @@ export function useSavePlan() {
   return useMutation({
     mutationFn: async ({ id, values }: { id?: string; values: PlanFormValues }): Promise<Plan> => {
       const row = formValuesToRow(values)
+      if (!id && values.category === 'duzenli_odeme' && values.repeat !== 'none') {
+        return insertRecurring(values, row)
+      }
       const query = id
         ? supabase.from('plans').update(row).eq('id', id)
         : supabase.from('plans').insert(row)
