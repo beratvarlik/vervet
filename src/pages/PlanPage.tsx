@@ -1,11 +1,14 @@
-import { ExternalLink, MapPin, Pencil } from 'lucide-react'
+import { CalendarClock, Check, ExternalLink, MapPin, Pencil, Undo2 } from 'lucide-react'
+import { useState } from 'react'
 import { Link, useParams } from 'react-router'
 
 import { ErrorState } from '@/components/QueryStates'
+import { SnoozeSheet } from '@/components/SnoozeSheet'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
 import { CATEGORIES } from '@/lib/categories'
 import { formatDayLongISO } from '@/lib/date'
+import { useSetPlanDone } from '@/lib/plan-mutations'
 import { usePlanSheet } from '@/lib/plan-sheet-context'
 import { formatAmount, timeLabel, usePlan } from '@/lib/plans'
 
@@ -13,6 +16,8 @@ export function PlanPage() {
   const { id } = useParams<{ id: string }>()
   const { data: plan, isPending, isError, refetch } = usePlan(id)
   const { openEdit } = usePlanSheet()
+  const setDone = useSetPlanDone()
+  const [snoozeOpen, setSnoozeOpen] = useState(false)
 
   if (isPending) return <Skeleton className="m-4 h-40 rounded-xl" />
   if (isError) return <ErrorState onRetry={() => void refetch()} />
@@ -48,6 +53,48 @@ export function PlanPage() {
           Düzenle
         </Button>
       </div>
+
+      <div className="grid grid-cols-2 gap-3">
+        {plan.status === 'done' ? (
+          <Button
+            type="button"
+            variant="outline"
+            className="col-span-2 h-12 gap-2 text-base"
+            disabled={setDone.isPending}
+            onClick={() => setDone.mutate({ id: plan.id, done: false })}
+          >
+            <Undo2 className="size-5" aria-hidden />
+            Geri al
+          </Button>
+        ) : (
+          <>
+            <Button
+              type="button"
+              className="h-12 gap-2 text-base"
+              disabled={setDone.isPending}
+              onClick={() => setDone.mutate({ id: plan.id, done: true })}
+            >
+              <Check className="size-5" aria-hidden />
+              Yaptım
+            </Button>
+            <Button
+              type="button"
+              variant="outline"
+              className="h-12 gap-2 text-base"
+              onClick={() => setSnoozeOpen(true)}
+            >
+              <CalendarClock className="size-5" aria-hidden />
+              Ertele
+            </Button>
+          </>
+        )}
+      </div>
+      {setDone.isError && (
+        <p role="alert" className="text-sm text-destructive">
+          İşlem kaydedilemedi. Tekrar dene.
+        </p>
+      )}
+      <SnoozeSheet plan={plan} open={snoozeOpen} onOpenChange={setSnoozeOpen} />
 
       <dl className="flex flex-col gap-3 rounded-xl border bg-card p-4">
         <div>
