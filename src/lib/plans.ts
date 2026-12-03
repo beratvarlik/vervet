@@ -111,3 +111,16 @@ export function timeLabel(plan: Pick<Plan, 'start_time' | 'end_time'>): string {
   const start = formatTime(plan.start_time)
   return plan.end_time ? `${start}–${formatTime(plan.end_time)}` : start
 }
+
+/** Tek plan (detay/düzenleme). Yoksa data null döner. */
+export function usePlan(id: string | undefined) {
+  return useQuery({
+    queryKey: ['plans', 'one', id],
+    enabled: !!id,
+    queryFn: async (): Promise<Plan | null> => {
+      const { data, error } = await supabase.from('plans').select('*').eq('id', id!).maybeSingle()
+      if (error) throw error
+      return data
+    },
+  })
+}
