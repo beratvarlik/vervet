@@ -293,6 +293,14 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
   return sent
 }
 
+/** Yalnızca x-cron-secret doğrulandıktan sonra çağrılır; hata nedenini cron günlüğünde görmek için. */
+function json500(code: string, message: string): Response {
+  return new Response(JSON.stringify({ error: code, message }), {
+    status: 500,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
 Deno.serve(async (req) => {
   const cronSecret = Deno.env.get('CRON_SECRET')
   const supabaseUrl = Deno.env.get('SUPABASE_URL')
@@ -311,7 +319,11 @@ Deno.serve(async (req) => {
     return new Response('not found', { status: 404 })
   }
 
-  webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate)
+  try {
+    webpush.setVapidDetails(vapidSubject, vapidPublic, vapidPrivate)
+  } catch (e) {
+    return json500('vapid_invalid', e instanceof Error ? e.message : String(e))
+  }
   const admin = createClient(supabaseUrl, serviceKey, {
     auth: { persistSession: false, autoRefreshToken: false },
   })
@@ -321,10 +333,15 @@ Deno.serve(async (req) => {
     .select('owner_id, digest_times, remind_defaults, payment_remind_days_before, quiet_start, quiet_end')
   if (error) {
     console.error('notify: ayarlar okunamadı', error.message)
-    return new Response('error', { status: 500 })
+    return json500('settings_read_failed', error.message)
   }
 
   let sent = 0
-  for (const s of (data ?? []) as Settings[]) sent += await processOwner(admin, s)
+  try {
+    for (const s of (data ?? []) as Settings[]) sent += await processOwner(admin, s)
+  } catch (e) {
+    console.error('notify: beklenmeyen hata', e)
+    return json500('unexpected', e instanceof Error ? e.message : String(e))
+  }
   return new Response(JSON.stringify({ sent }), { headers: { 'Content-Type': 'application/json' } })
 })
