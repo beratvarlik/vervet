@@ -43,6 +43,7 @@ export function TodayPage() {
   const total = groups
     ? groups.carried.length +
       groups.important.length +
+      groups.payments.length +
       groups.allDay.length +
       groups.timed.length +
       groups.deferrable.length +
@@ -119,6 +120,12 @@ export function TodayPage() {
 
           <Section title="Önemli planlar" count={groups.important.length}>
             {groups.important.map((plan) => (
+              <PlanCard key={plan.id} plan={plan} />
+            ))}
+          </Section>
+
+          <Section title="Ödemeler ve kazançlar" count={groups.payments.length}>
+            {groups.payments.map((plan) => (
               <PlanCard key={plan.id} plan={plan} />
             ))}
           </Section>

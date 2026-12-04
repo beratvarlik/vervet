@@ -7,6 +7,11 @@ import type { Tables } from '@/types/db'
 
 export type Plan = Tables<'plans'>
 
+/** Ödeme/kazanç planlarında saat olmaz, yalnızca gün vardır; eski kayıtlardaki saat yok sayılır. */
+function normalizePlan(plan: Plan): Plan {
+  return CATEGORIES[plan.category].hasAmount ? { ...plan, start_time: null, end_time: null } : plan
+}
+
 /** [from, to] (iki uç dahil) aralığındaki planlar. Tarihler 'YYYY-MM-DD'. */
 export function usePlans(from: string, to: string) {
   return useQuery({
@@ -20,7 +25,7 @@ export function usePlans(from: string, to: string) {
         .order('date', { ascending: true })
         .order('start_time', { ascending: true, nullsFirst: true })
       if (error) throw error
-      return data
+      return data.map(normalizePlan)
     },
   })
 }
@@ -50,6 +55,8 @@ export type DayGroups = {
   carried: Plan[]
   /** Önemli Plan kategorisi (bekleyen). */
   important: Plan[]
+  /** Ödeme, Düzenli Ödeme ve Düzenli Kazanç (bekleyen; saatsiz, yalnızca gün). */
+  payments: Plan[]
   /** Zaman çizgisi: saatsiz ("tüm gün") ve saatli planlar (Önemli ve Ertelenebilir hariç). */
   allDay: Plan[]
   timed: Plan[]
@@ -64,6 +71,7 @@ export function groupDayPlans(plans: Plan[]): DayGroups {
   const groups: DayGroups = {
     carried: [],
     important: [],
+    payments: [],
     allDay: [],
     timed: [],
     deferrable: [],
@@ -74,6 +82,7 @@ export function groupDayPlans(plans: Plan[]): DayGroups {
     if (plan.status !== 'pending') groups.finished.push(plan)
     else if (plan.carry_count > 0) groups.carried.push(plan)
     else if (plan.category === 'onemli') groups.important.push(plan)
+    else if (CATEGORIES[plan.category].hasAmount) groups.payments.push(plan)
     else if (plan.category === 'ertelenebilir') groups.deferrable.push(plan)
     else if (plan.start_time) groups.timed.push(plan)
     else groups.allDay.push(plan)
@@ -105,8 +114,9 @@ export function isPaymentCategory(category: PlanCategory): boolean {
   return CATEGORIES[category].hasAmount
 }
 
-/** "09:00–10:30", "09:00" veya saat yoksa "Tüm gün". */
-export function timeLabel(plan: Pick<Plan, 'start_time' | 'end_time'>): string {
+/** "09:00–10:30", "09:00", saat yoksa "Tüm gün"; ödeme/kazançta saat olmadığı için boş. */
+export function timeLabel(plan: Pick<Plan, 'start_time' | 'end_time' | 'category'>): string {
+  if (CATEGORIES[plan.category].hasAmount) return ''
   if (!plan.start_time) return 'Tüm gün'
   const start = formatTime(plan.start_time)
   return plan.end_time ? `${start}–${formatTime(plan.end_time)}` : start
@@ -120,7 +130,7 @@ export function usePlan(id: string | undefined) {
     queryFn: async (): Promise<Plan | null> => {
       const { data, error } = await supabase.from('plans').select('*').eq('id', id!).maybeSingle()
       if (error) throw error
-      return data
+      return data ? normalizePlan(data) : data
     },
   })
 }

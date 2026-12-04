@@ -144,7 +144,8 @@ export function formValuesToRow(
 ): Omit<TablesInsert<'plans'>, 'owner_id'> {
   const category = v.category as keyof typeof CATEGORIES
   const hasAmount = CATEGORIES[category].hasAmount
-  const startTime = v.startTime || null
+  // Ödeme/kazanç planlarında saat olmaz, yalnızca gün.
+  const startTime = hasAmount ? null : v.startTime || null
   return {
     title: v.title.trim(),
     category,

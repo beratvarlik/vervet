@@ -91,6 +91,7 @@ export function WeekPage() {
     // Yalnızca hafta değişiminde; dakikalık saat güncellemesi kaydırmayı bozmamalı.
   }, [monday])
 
+  const hasPayments = [...plansByDay.values()].some((l) => l.some((p) => CATEGORIES[p.category].hasAmount))
   const isEmpty = !isPending && !isError && [...plansByDay.values()].every((p) => p.length === 0)
 
   return (
@@ -178,7 +179,9 @@ export function WeekPage() {
                   Tüm gün
                 </div>
                 {days.map((iso) => {
-                  const allDay = (plansByDay.get(iso) ?? []).filter((p) => !p.start_time)
+                  const allDay = (plansByDay.get(iso) ?? []).filter(
+                    (p) => !p.start_time && !CATEGORIES[p.category].hasAmount,
+                  )
                   return (
                     <div key={iso} className="flex min-h-9 flex-col gap-0.5 border-l p-0.5">
                       {isPending ? (
@@ -190,6 +193,21 @@ export function WeekPage() {
                   )
                 })}
               </div>
+              {hasPayments && (
+                <div className="grid border-t" style={{ gridTemplateColumns: GRID_COLUMNS }}>
+                  <div className="sticky left-0 z-10 flex items-center justify-center bg-background px-0.5 text-center text-[10px] leading-tight text-muted-foreground">
+                    Ödeme
+                  </div>
+                  {days.map((iso) => (
+                    <div key={iso} className="flex min-h-9 flex-col gap-0.5 border-l p-0.5">
+                      {!isPending &&
+                        (plansByDay.get(iso) ?? [])
+                          .filter((p) => CATEGORIES[p.category].hasAmount)
+                          .map((plan) => <AllDayPill key={plan.id} plan={plan} />)}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             {/* Saat ızgarası */}
@@ -261,7 +279,7 @@ function PlanBlock({ block }: { block: ReturnType<typeof layoutDayBlocks>[number
   return (
     <Link
       to={`/plan/${plan.id}`}
-      aria-label={`${plan.title}, ${timeLabel(plan)}`}
+      aria-label={[plan.title, timeLabel(plan)].filter(Boolean).join(', ')}
       className={cn(
         'absolute overflow-hidden rounded-md px-1.5 py-1 text-foreground shadow-sm',
         finished && 'opacity-55',

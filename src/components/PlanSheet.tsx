@@ -77,8 +77,9 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
 
   // Saat silinirse bitiş saati de anlamsız olur.
   useEffect(() => {
-    if (!startTime) setValue('endTime', '')
-  }, [startTime, setValue])
+    if (!startTime || hasAmount) setValue('endTime', '')
+    if (hasAmount) setValue('startTime', '')
+  }, [startTime, hasAmount, setValue])
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -197,6 +198,8 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
           </>
         )}
 
+        {!hasAmount && (
+        <>
         <div className="grid grid-cols-2 gap-3">
           <Field label="Başlangıç (opsiyonel)" htmlFor="plan-start" error={errors.startTime?.message}>
             <Input id="plan-start" type="time" aria-invalid={!!errors.startTime} {...register('startTime')} />
@@ -213,6 +216,8 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
         </div>
         {!startTime && (
           <p className="-mt-2 text-sm text-muted-foreground">Saat girmezsen plan tüm gün olur.</p>
+        )}
+        </>
         )}
 
         {hasAmount && (

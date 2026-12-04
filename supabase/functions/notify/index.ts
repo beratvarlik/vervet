@@ -275,6 +275,8 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
   // Tekil hatırlatmalar: yalnızca bugünün saatli planları, başlamadan önce.
   for (const p of plans) {
     if (p.date !== today || !p.start_time) continue
+    // Ödeme/kazançlar saatsizdir; onlar için ayrı ödeme hatırlatması gönderilir.
+    if (p.category === 'odeme' || p.category === 'duzenli_odeme' || p.category === 'duzenli_kazanc') continue
     const before = settings.remind_defaults?.[p.category] ?? DEFAULT_REMIND[p.category]
     if (typeof before !== 'number') continue
     const start = toMinutes(p.start_time)

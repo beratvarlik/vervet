@@ -100,9 +100,15 @@ export function PlanPage() {
 
       <dl className="flex flex-col gap-3 rounded-xl border bg-card p-4">
         <div>
-          <dt className="text-sm text-muted-foreground">Zaman</dt>
+          <dt className="text-sm text-muted-foreground">{meta.hasAmount ? 'Gün' : 'Zaman'}</dt>
           <dd>
-            {formatDayLongISO(plan.date)} · <span className="tabular-nums">{timeLabel(plan)}</span>
+            {formatDayLongISO(plan.date)}
+            {timeLabel(plan) && (
+              <>
+                {' · '}
+                <span className="tabular-nums">{timeLabel(plan)}</span>
+              </>
+            )}
           </dd>
         </div>
         {meta.hasAmount && plan.amount !== null && (

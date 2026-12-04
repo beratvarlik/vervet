@@ -39,7 +39,7 @@ export function PlanCard({ plan, badge, hideTime, className }: PlanCardProps) {
           <span className={cn('truncate font-medium', finished && 'line-through')}>{plan.title}</span>
         </div>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
-          {!hideTime && <span className="tabular-nums">{timeLabel(plan)}</span>}
+          {!hideTime && timeLabel(plan) && <span className="tabular-nums">{timeLabel(plan)}</span>}
           {plan.location && (
             <span className="inline-flex min-w-0 items-center gap-1">
               <MapPin className="size-3.5 shrink-0" aria-hidden />

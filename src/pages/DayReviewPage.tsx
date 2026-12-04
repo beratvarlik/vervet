@@ -166,7 +166,7 @@ function ReviewRow({
             <span className="truncate font-medium">{plan.title}</span>
           </div>
           <div className="mt-1 flex flex-wrap gap-x-3 text-sm text-muted-foreground">
-            <span className="tabular-nums">{timeLabel(plan)}</span>
+            {timeLabel(plan) && <span className="tabular-nums">{timeLabel(plan)}</span>}
             {plan.amount !== null && meta.hasAmount && (
               <span className="font-medium text-foreground tabular-nums">{formatAmount(plan.amount)}</span>
             )}
