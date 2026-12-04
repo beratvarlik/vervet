@@ -35,6 +35,11 @@ function isValidUrl(raw: string): boolean {
 
 export const MAX_OCCURRENCES = 120
 
+/** Periyot (tekrar) seçilebilen kategoriler. */
+export function isRecurringCategory(category: string): boolean {
+  return category === 'duzenli_odeme' || category === 'duzenli_kazanc'
+}
+
 export type Repeat = 'none' | 'weekly' | 'monthly' | 'yearly'
 
 export const REPEAT_LABELS: Record<Exclude<Repeat, 'none'>, string> = {
@@ -84,7 +89,7 @@ export const planFormSchema = z
     if (hasAmount && v.amount.trim() && parseAmount(v.amount) === null) {
       ctx.addIssue({ code: 'custom', path: ['amount'], message: 'Geçerli bir tutar gir' })
     }
-    if (v.category === 'duzenli_odeme' && v.repeat !== 'none') {
+    if (isRecurringCategory(v.category) && v.repeat !== 'none') {
       if (!isValidISODate(v.repeatUntil)) {
         ctx.addIssue({ code: 'custom', path: ['repeatUntil'], message: 'Bitiş gününü seç' })
       } else if (v.repeatUntil < v.date) {

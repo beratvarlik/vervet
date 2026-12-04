@@ -1,6 +1,7 @@
 import {
   GraduationCap,
   Hourglass,
+  PiggyBank,
   Repeat,
   Star,
   Wallet,
@@ -43,6 +44,14 @@ export const CATEGORIES = {
     hasAmount: true,
     defaultRemindBeforeMin: 60,
   },
+  duzenli_kazanc: {
+    label: 'Düzenli Kazançlar',
+    color: 'var(--cat-duzenli-kazanc)',
+    icon: PiggyBank,
+    carryOver: true,
+    hasAmount: true,
+    defaultRemindBeforeMin: 60,
+  },
   odeme: {
     label: 'Ödemeler',
     color: 'var(--cat-odeme)',
@@ -75,5 +84,6 @@ export const CATEGORY_ORDER: readonly PlanCategory[] = [
   'ders',
   'odeme',
   'duzenli_odeme',
+  'duzenli_kazanc',
   'ertelenebilir',
 ]

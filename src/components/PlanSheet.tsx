@@ -17,6 +17,7 @@ import { formatDayLongISO } from '@/lib/date'
 import {
   emptyFormValues,
   REPEAT_LABELS,
+  isRecurringCategory,
   repeatDates,
   planFormSchema,
   planToFormValues,
@@ -68,7 +69,7 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
   const repeat = watch('repeat')
   const repeatUntil = watch('repeatUntil')
   const date = watch('date')
-  const showRepeat = !isEdit && category === 'duzenli_odeme'
+  const showRepeat = !isEdit && isRecurringCategory(category)
   const repeatCount =
     showRepeat && repeat !== 'none' && repeatUntil >= date && repeatUntil
       ? repeatDates(date, repeat, repeatUntil).length

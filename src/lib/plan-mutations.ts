@@ -1,10 +1,10 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 
-import { formValuesToRow, repeatDates, type PlanFormValues } from '@/lib/plan-form'
+import { formValuesToRow, isRecurringCategory, repeatDates, type PlanFormValues } from '@/lib/plan-form'
 import type { Plan } from '@/lib/plans'
 import { supabase } from '@/lib/supabase'
 
-/** Düzenli ödeme: bir series satırı + dönemdeki her gün için bir plan ekler. */
+/** Düzenli ödeme/kazanç: bir series satırı + dönemdeki her gün için bir plan ekler. */
 async function insertRecurring(
   values: PlanFormValues,
   row: ReturnType<typeof formValuesToRow>,
@@ -14,7 +14,7 @@ async function insertRecurring(
     .from('series')
     .insert({
       title: row.title,
-      category: 'duzenli_odeme',
+      category: row.category,
       start_time: row.start_time,
       end_time: row.end_time,
       details: row.details,
@@ -49,7 +49,7 @@ export function useSavePlan() {
   return useMutation({
     mutationFn: async ({ id, values }: { id?: string; values: PlanFormValues }): Promise<Plan> => {
       const row = formValuesToRow(values)
-      if (!id && values.category === 'duzenli_odeme' && values.repeat !== 'none') {
+      if (!id && isRecurringCategory(values.category) && values.repeat !== 'none') {
         return insertRecurring(values, row)
       }
       const query = id

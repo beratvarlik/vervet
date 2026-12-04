@@ -310,6 +310,7 @@ export type Database = {
       plan_category:
         | "ders"
         | "duzenli_odeme"
+        | "duzenli_kazanc"
         | "odeme"
         | "onemli"
         | "ertelenebilir"
@@ -447,6 +448,7 @@ export const Constants = {
       plan_category: [
         "ders",
         "duzenli_odeme",
+        "duzenli_kazanc",
         "odeme",
         "onemli",
         "ertelenebilir",

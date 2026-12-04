@@ -65,6 +65,7 @@
   /* Kategori renkleri (src/lib/categories.ts) */
   --cat-ders: oklch(0.58 0.17 245);
   --cat-duzenli-odeme: oklch(0.6 0.14 185);
+  --cat-duzenli-kazanc: oklch(0.6 0.15 125);
   --cat-odeme: oklch(0.62 0.16 150);
   --cat-onemli: oklch(0.62 0.21 25);
   --cat-ertelenebilir: oklch(0.7 0.14 75);
@@ -93,6 +94,7 @@
     --ring: oklch(0.6 0.14 275);
     --cat-ders: oklch(0.72 0.14 245);
     --cat-duzenli-odeme: oklch(0.74 0.12 185);
+    --cat-duzenli-kazanc: oklch(0.76 0.14 125);
     --cat-odeme: oklch(0.75 0.15 150);
     --cat-onemli: oklch(0.72 0.17 25);
     --cat-ertelenebilir: oklch(0.8 0.13 75);

@@ -19,7 +19,7 @@ const PAYMENT_NOTIFY_FROM_MIN = 9 * 60
 /** Dakikalık cron bir iki tur kaçırırsa özetin hâlâ gönderilebileceği pencere. */
 const DIGEST_GRACE_MIN = 10
 
-type Category = 'ders' | 'duzenli_odeme' | 'odeme' | 'onemli' | 'ertelenebilir'
+type Category = 'ders' | 'duzenli_odeme' | 'duzenli_kazanc' | 'odeme' | 'onemli' | 'ertelenebilir'
 
 type Plan = {
   id: string
@@ -46,6 +46,7 @@ type Message = { title: string; body: string; url: string; tag: string }
 const DEFAULT_REMIND: Record<Category, number | null> = {
   ders: 30,
   duzenli_odeme: 60,
+  duzenli_kazanc: 60,
   odeme: 60,
   onemli: 60,
   ertelenebilir: 15,
@@ -154,7 +155,7 @@ function paymentMessage(plan: Plan, daysBefore: number): Message {
   const when = daysBefore === 0 ? 'Bugün' : daysBefore === 1 ? 'Yarın' : dayLabel(plan.date)
   const amount = plan.amount !== null ? ` · ${tryFormat.format(plan.amount)}` : ''
   return {
-    title: `Ödeme: ${plan.title}`,
+    title: `${plan.category === 'duzenli_kazanc' ? 'Kazanç' : 'Ödeme'}: ${plan.title}`,
     body: `${when}${amount}`,
     url: `/plan/${plan.id}`,
     tag: `payment-${plan.id}`,
@@ -275,7 +276,7 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
   if (now.minutes >= PAYMENT_NOTIFY_FROM_MIN) {
     for (const p of plans) {
       if (p.date !== paymentDate) continue
-      if (p.category !== 'odeme' && p.category !== 'duzenli_odeme') continue
+      if (p.category !== 'odeme' && p.category !== 'duzenli_odeme' && p.category !== 'duzenli_kazanc') continue
       queue.push({
         kind: 'payment',
         key: `payment:${p.id}:${p.date}`,
