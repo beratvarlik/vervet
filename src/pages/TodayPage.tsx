@@ -1,6 +1,6 @@
 import { ChevronDown } from 'lucide-react'
 import { Fragment, useMemo, useState, type ReactNode } from 'react'
-import { useSearchParams } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 
 import { CategoryFilterChips } from '@/components/CategoryFilterChips'
 import { DayStrip } from '@/components/DayStrip'
@@ -78,6 +78,17 @@ export function TodayPage() {
           >
             Bugüne dön
           </Button>
+        </div>
+      )}
+
+      {isToday && data?.some((p) => p.status === 'pending') && (
+        <div className="px-4 pt-3">
+          <Link
+            to="/gun-sonu"
+            className="flex min-h-11 items-center justify-center rounded-xl border bg-card text-sm font-medium text-primary active:bg-accent"
+          >
+            Bugün ne yaptın? Günü işaretle
+          </Link>
         </div>
       )}
 

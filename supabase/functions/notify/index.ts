@@ -141,6 +141,21 @@ function digestMessage(scope: 'today' | 'tomorrow', date: string, plans: Plan[])
   }
 }
 
+function reviewMessage(plans: Plan[]): Message | null {
+  const pending = plans
+    .filter((p) => p.status === 'pending')
+    .sort((a, b) => (a.start_time ?? '99').localeCompare(b.start_time ?? '99'))
+  if (pending.length === 0) return null
+  const lines = pending.slice(0, 4).map((p) => p.title)
+  if (pending.length > 4) lines.push(`+${pending.length - 4} plan daha`)
+  return {
+    title: 'Bugün ne yaptın?',
+    body: `${pending.length} plan işaretlenmeyi bekliyor\n${lines.join(', ')}`,
+    url: '/gun-sonu',
+    tag: 'review',
+  }
+}
+
 function reminderMessage(plan: Plan, minutesLeft: number): Message {
   const when = minutesLeft <= 1 ? 'şimdi' : `${minutesLeft} dk sonra`
   return {
@@ -250,9 +265,10 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
     if (typeof d.time !== 'string') continue
     const due = toMinutes(d.time)
     if (now.minutes < due || now.minutes >= due + DIGEST_GRACE_MIN) continue
-    const scope = d.scope === 'tomorrow' ? 'tomorrow' : 'today'
-    const date = scope === 'today' ? today : tomorrow
-    const message = digestMessage(scope, date, plans.filter((p) => p.date === date))
+    const scope = d.scope === 'tomorrow' || d.scope === 'review' ? d.scope : 'today'
+    const date = scope === 'tomorrow' ? tomorrow : today
+    const dayPlans = plans.filter((p) => p.date === date)
+    const message = scope === 'review' ? reviewMessage(dayPlans) : digestMessage(scope, date, dayPlans)
     if (message) queue.push({ kind: 'digest', key: `digest:${today}:${hhmm(d.time)}:${scope}`, planId: null, message })
   }
 

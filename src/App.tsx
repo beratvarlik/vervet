@@ -6,6 +6,7 @@ import { AuthGate } from '@/components/AuthGate'
 import { AuthProvider } from '@/components/AuthProvider'
 import { queryClient } from '@/lib/query-client'
 import { CalendarPage } from '@/pages/CalendarPage'
+import { DayReviewPage } from '@/pages/DayReviewPage'
 import { PairPage } from '@/pages/PairPage'
 import { PlanPage } from '@/pages/PlanPage'
 import { StatsPage } from '@/pages/StatsPage'
@@ -23,6 +24,7 @@ export default function App() {
             <Route element={<AuthGate />}>
               <Route element={<AppShell />}>
                 <Route index element={<TodayPage />} />
+                <Route path="gun-sonu" element={<DayReviewPage />} />
                 <Route path="hafta" element={<WeekPage />} />
                 <Route path="takvim" element={<CalendarPage />} />
                 <Route path="plan/:id" element={<PlanPage />} />

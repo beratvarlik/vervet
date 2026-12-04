@@ -126,3 +126,44 @@ export function useDeletePlan() {
     onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
   })
 }
+
+export type ReviewAction =
+  | { plan: Plan; action: 'done' }
+  | { plan: Plan; action: 'snooze'; date: string }
+
+/** Gün sonu: işaretlenen planları toplu olarak Yaptım / ertele olarak kaydeder. */
+export function useApplyDayReview() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: async (items: ReviewAction[]) => {
+      const doneIds = items.filter((i) => i.action === 'done').map((i) => i.plan.id)
+      if (doneIds.length > 0) {
+        const { error } = await supabase
+          .from('plans')
+          .update({ status: 'done', done_at: new Date().toISOString() })
+          .in('id', doneIds)
+        if (error) throw error
+      }
+      const results = await Promise.all(
+        items.flatMap((i) =>
+          i.action === 'snooze'
+            ? [
+                supabase
+                  .from('plans')
+                  .update({
+                    date: i.date,
+                    original_date: i.plan.original_date ?? i.plan.date,
+                    carry_count: 0,
+                    snooze_count: i.plan.snooze_count + 1,
+                  })
+                  .eq('id', i.plan.id),
+              ]
+            : [],
+        ),
+      )
+      const failed = results.find((r) => r.error)
+      if (failed?.error) throw failed.error
+    },
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['plans'] }),
+  })
+}

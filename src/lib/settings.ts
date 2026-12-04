@@ -15,7 +15,7 @@ export const settingsFormSchema = z.object({
     .array(
       z.object({
         time: z.string().regex(TIME_RE, 'Saat gir'),
-        scope: z.enum(['today', 'tomorrow']),
+        scope: z.enum(['today', 'tomorrow', 'review']),
       }),
     )
     .max(MAX_DIGESTS),
@@ -31,13 +31,17 @@ export const settingsFormSchema = z.object({
 
 export type SettingsFormValues = z.infer<typeof settingsFormSchema>
 
+function parseScope(scope: unknown): 'today' | 'tomorrow' | 'review' {
+  return scope === 'tomorrow' || scope === 'review' ? scope : 'today'
+}
+
 export function settingsToForm(row: SettingsRow): SettingsFormValues {
   const digests = Array.isArray(row.digest_times)
     ? (row.digest_times as { time?: unknown; scope?: unknown }[])
         .filter((d) => typeof d.time === 'string')
         .map((d) => ({
           time: (d.time as string).slice(0, 5),
-          scope: d.scope === 'tomorrow' ? ('tomorrow' as const) : ('today' as const),
+          scope: parseScope(d.scope),
         }))
     : []
   const defaults = (row.remind_defaults ?? {}) as Record<string, unknown>

@@ -108,7 +108,7 @@ function SettingsForm({ row }: { row: SettingsRow }) {
     <form onSubmit={onSubmit} noValidate className="flex flex-col gap-4 p-4 pb-28">
       <Section
         title="Plan özeti"
-        hint="Seçtiğin saatlerde bugünün ya da yarının planları bildirim olarak gelir."
+        hint="Seçtiğin saatlerde bugünün ya da yarının planları bildirim olarak gelir. Gün sonu: bugünkü planları tek ekranda işaretlemen için 'Bugün ne yaptın?' bildirimi gelir."
       >
         {digests.fields.length === 0 && (
           <p className="text-sm text-muted-foreground">Özet bildirimi kapalı.</p>
@@ -126,6 +126,7 @@ function SettingsForm({ row }: { row: SettingsRow }) {
               >
                 <option value="today">Bugün</option>
                 <option value="tomorrow">Yarın</option>
+                <option value="review">Gün sonu (Bugün ne yaptın?)</option>
               </select>
             </Field>
             <Button
