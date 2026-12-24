@@ -1,9 +1,10 @@
 // Vervet bildirim fonksiyonu. pg_cron her dakika çağırır (supabase/sql/schedule_notify.sql).
 //
-// Üç tür bildirim:
+// Dört tür bildirim:
 //   digest   — ayarlardaki saatlerde bugünün/yarının plan özeti
 //   reminder — plan saatinden (kategori varsayılanı kadar) önce tekil hatırlatma
 //   payment  — ödeme planı için "N gün önce" hatırlatması (her gün 09:00'dan sonra bir kez)
+//   shopping — ayarlardaki saatlerde, eksik listesi boş değilse "unutma" hatırlatması
 // Tekilleştirme: notification_log.dedupe_key unique; önce log'a yazılır, yazılabildiyse gönderilir
 // (en fazla bir kez). Sessiz saatlerde gönderilmez; plan henüz geçmediyse sessiz saat bitince gider.
 //
@@ -18,6 +19,8 @@ const TIME_ZONE = 'Europe/Istanbul'
 const PAYMENT_NOTIFY_FROM_MIN = 9 * 60
 /** Dakikalık cron bir iki tur kaçırırsa özetin hâlâ gönderilebileceği pencere. */
 const DIGEST_GRACE_MIN = 10
+
+type Kind = 'digest' | 'reminder' | 'payment' | 'shopping'
 
 type Category = 'ders' | 'duzenli_odeme' | 'duzenli_kazanc' | 'odeme' | 'onemli' | 'ertelenebilir'
 
@@ -35,6 +38,7 @@ type Plan = {
 type Settings = {
   owner_id: string
   digest_times: { time?: string; scope?: string }[]
+  shopping_times: unknown
   remind_defaults: Record<string, number>
   payment_remind_days_before: number
   quiet_start: string
@@ -177,13 +181,24 @@ function paymentMessage(plan: Plan, daysBefore: number): Message {
   }
 }
 
+function shoppingMessage(titles: string[]): Message {
+  const names = titles.slice(0, 8)
+  if (titles.length > 8) names.push(`+${titles.length - 8} eksik daha`)
+  return {
+    title: `Unutma: evde ${titles.length} eksik var`,
+    body: names.join(', '),
+    url: '/eksikler',
+    tag: 'shopping',
+  }
+}
+
 // ---- Gönderim ----
 
 /** dedupe_key daha önce yazılmadıysa log'a yazar ve true döner. */
 async function claim(
   admin: SupabaseClient,
   ownerId: string,
-  kind: 'digest' | 'reminder' | 'payment',
+  kind: Kind,
   key: string,
   planId: string | null,
   message: Message,
@@ -258,7 +273,7 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
   }
   const plans = (planRows ?? []) as Plan[]
 
-  const queue: { kind: 'digest' | 'reminder' | 'payment'; key: string; planId: string | null; message: Message }[] = []
+  const queue: { kind: Kind; key: string; planId: string | null; message: Message }[] = []
 
   // Özetler
   for (const d of settings.digest_times ?? []) {
@@ -270,6 +285,30 @@ async function processOwner(admin: SupabaseClient, settings: Settings): Promise<
     const dayPlans = plans.filter((p) => p.date === date)
     const message = scope === 'review' ? reviewMessage(dayPlans) : digestMessage(scope, date, dayPlans)
     if (message) queue.push({ kind: 'digest', key: `digest:${today}:${hhmm(d.time)}:${scope}`, planId: null, message })
+  }
+
+  // Eksik listesi: saati geldiyse ve listede alınmamış bir şey varsa.
+  const shoppingTimes = Array.isArray(settings.shopping_times) ? settings.shopping_times : []
+  const shoppingDue = shoppingTimes.filter((t): t is string => {
+    if (typeof t !== 'string') return false
+    const due = toMinutes(t)
+    return now.minutes >= due && now.minutes < due + DIGEST_GRACE_MIN
+  })
+  if (shoppingDue.length > 0) {
+    const { data: items, error: itemsError } = await admin
+      .from('shopping_items')
+      .select('title')
+      .eq('owner_id', settings.owner_id)
+      .is('bought_at', null)
+      .order('created_at', { ascending: false })
+    // Liste okunamazsa plan bildirimleri yine de gitsin.
+    if (itemsError) console.error('notify: eksik listesi okunamadı', itemsError.message)
+    if (items && items.length > 0) {
+      const message = shoppingMessage(items.map((i) => i.title as string))
+      for (const t of shoppingDue) {
+        queue.push({ kind: 'shopping', key: `shopping:${today}:${hhmm(t)}`, planId: null, message })
+      }
+    }
   }
 
   // Tekil hatırlatmalar: yalnızca bugünün saatli planları, başlamadan önce.
@@ -349,7 +388,7 @@ Deno.serve(async (req) => {
 
   const { data, error } = await admin
     .from('settings')
-    .select('owner_id, digest_times, remind_defaults, payment_remind_days_before, quiet_start, quiet_end')
+    .select('owner_id, digest_times, shopping_times, remind_defaults, payment_remind_days_before, quiet_start, quiet_end')
   if (error) {
     console.error('notify: ayarlar okunamadı', error.message)
     return json500('settings_read_failed', error.message)

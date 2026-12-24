@@ -9,6 +9,7 @@ export type SettingsRow = Tables<'settings'>
 
 const TIME_RE = /^\d{2}:\d{2}$/
 export const MAX_DIGESTS = 4
+export const MAX_SHOPPING_TIMES = 4
 
 export const settingsFormSchema = z.object({
   digests: z
@@ -19,6 +20,10 @@ export const settingsFormSchema = z.object({
       }),
     )
     .max(MAX_DIGESTS),
+  /** Eksik listesinin her gün hatırlatılacağı saatler; boş = kapalı. */
+  shoppingTimes: z
+    .array(z.object({ time: z.string().regex(TIME_RE, 'Saat gir') }))
+    .max(MAX_SHOPPING_TIMES),
   /** Kategori -> dakika (metin; boş = varsayılan hatırlatma yok). */
   remind: z.record(
     z.string(),
@@ -33,6 +38,13 @@ export type SettingsFormValues = z.infer<typeof settingsFormSchema>
 
 function parseScope(scope: unknown): 'today' | 'tomorrow' | 'review' {
   return scope === 'tomorrow' || scope === 'review' ? scope : 'today'
+}
+
+/** settings.shopping_times (jsonb) -> ['18:00', ...] */
+export function parseShoppingTimes(value: Json): string[] {
+  return Array.isArray(value)
+    ? value.filter((t): t is string => typeof t === 'string').map((t) => t.slice(0, 5))
+    : []
 }
 
 export function settingsToForm(row: SettingsRow): SettingsFormValues {
@@ -52,6 +64,7 @@ export function settingsToForm(row: SettingsRow): SettingsFormValues {
   }
   return {
     digests,
+    shoppingTimes: parseShoppingTimes(row.shopping_times).map((time) => ({ time })),
     remind,
     paymentDays: String(row.payment_remind_days_before),
     quietStart: row.quiet_start.slice(0, 5),
@@ -77,6 +90,7 @@ export function formToSettingsUpdate(v: SettingsFormValues) {
     .sort((a, b) => a.time.localeCompare(b.time))
   return {
     digest_times: digests as unknown as Json,
+    shopping_times: [...new Set(v.shoppingTimes.map((t) => t.time))].sort(),
     remind_defaults: remind as Json,
     payment_remind_days_before: Number(v.paymentDays),
     quiet_start: v.quietStart,

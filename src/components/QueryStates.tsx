@@ -12,10 +12,16 @@ export function CardListSkeleton({ rows = 4 }: { rows?: number }) {
   )
 }
 
-export function ErrorState({ onRetry }: { onRetry: () => void }) {
+export function ErrorState({
+  onRetry,
+  message = 'Planlar yüklenemedi.',
+}: {
+  onRetry: () => void
+  message?: string
+}) {
   return (
     <div className="flex flex-col items-center gap-3 px-6 py-12 text-center">
-      <p className="text-sm text-muted-foreground">Planlar yüklenemedi.</p>
+      <p className="text-sm text-muted-foreground">{message}</p>
       <Button type="button" variant="secondary" className="min-h-11" onClick={onRetry}>
         Tekrar dene
       </Button>

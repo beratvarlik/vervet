@@ -1,6 +1,8 @@
 import { zodResolver } from '@hookform/resolvers/zod'
 import { Plus, Trash2 } from 'lucide-react'
+import { useEffect } from 'react'
 import { useFieldArray, useForm } from 'react-hook-form'
+import { useLocation } from 'react-router'
 
 import { usePush, type PushStatus } from '@/lib/push'
 
@@ -11,6 +13,7 @@ import { Skeleton } from '@/components/ui/skeleton'
 import { CATEGORIES, CATEGORY_ORDER } from '@/lib/categories'
 import {
   MAX_DIGESTS,
+  MAX_SHOPPING_TIMES,
   defaultRemindPlaceholder,
   settingsFormSchema,
   settingsToForm,
@@ -73,9 +76,19 @@ function NotificationsSection() {
   )
 }
 
-function Section({ title, hint, children }: { title: string; hint?: string; children: React.ReactNode }) {
+function Section({
+  id,
+  title,
+  hint,
+  children,
+}: {
+  id?: string
+  title: string
+  hint?: string
+  children: React.ReactNode
+}) {
   return (
-    <section className="flex flex-col gap-3 rounded-xl border bg-card p-4">
+    <section id={id} className="flex scroll-mt-4 flex-col gap-3 rounded-xl border bg-card p-4">
       <div>
         <h2 className="font-semibold">{title}</h2>
         {hint && <p className="text-sm text-muted-foreground">{hint}</p>}
@@ -94,6 +107,13 @@ function SettingsForm({ row }: { row: SettingsRow }) {
   const { register, control, handleSubmit, formState, reset } = form
   const { errors, isDirty } = formState
   const digests = useFieldArray({ control, name: 'digests' })
+  const shoppingTimes = useFieldArray({ control, name: 'shoppingTimes' })
+
+  // Eksik listesindeki "Değiştir" bağlantısı (/ayarlar#eksik-hatirlatma) ilgili bölüme kaydırır.
+  const { hash } = useLocation()
+  useEffect(() => {
+    if (hash) document.getElementById(hash.slice(1))?.scrollIntoView()
+  }, [hash])
 
   const onSubmit = handleSubmit(async (values) => {
     try {
@@ -146,6 +166,48 @@ function SettingsForm({ row }: { row: SettingsRow }) {
             variant="outline"
             className="h-11 gap-1.5 text-base"
             onClick={() => digests.append({ time: '09:00', scope: 'today' })}
+          >
+            <Plus className="size-4" aria-hidden />
+            Saat ekle
+          </Button>
+        )}
+      </Section>
+
+      <Section
+        id="eksik-hatirlatma"
+        title="Eksik listesi hatırlatması"
+        hint="Listede eksik varsa her gün bu saatlerde bildirim gelir. Liste boşsa gelmez."
+      >
+        {shoppingTimes.fields.length === 0 && (
+          <p className="text-sm text-muted-foreground">Eksik listesi hatırlatması kapalı.</p>
+        )}
+        {shoppingTimes.fields.map((f, i) => (
+          <div key={f.id} className="flex items-start gap-2">
+            <Field
+              label="Saat"
+              htmlFor={`shopping-time-${i}`}
+              error={errors.shoppingTimes?.[i]?.time?.message}
+              className="flex-1"
+            >
+              <Input id={`shopping-time-${i}`} type="time" {...register(`shoppingTimes.${i}.time`)} />
+            </Field>
+            <Button
+              type="button"
+              variant="ghost"
+              className="mt-[1.65rem] size-11"
+              aria-label="Hatırlatmayı kaldır"
+              onClick={() => shoppingTimes.remove(i)}
+            >
+              <Trash2 className="size-5" aria-hidden />
+            </Button>
+          </div>
+        ))}
+        {shoppingTimes.fields.length < MAX_SHOPPING_TIMES && (
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 gap-1.5 text-base"
+            onClick={() => shoppingTimes.append({ time: '18:00' })}
           >
             <Plus className="size-4" aria-hidden />
             Saat ekle

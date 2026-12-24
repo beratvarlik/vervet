@@ -9,6 +9,7 @@ import { CalendarPage } from '@/pages/CalendarPage'
 import { DayReviewPage } from '@/pages/DayReviewPage'
 import { PairPage } from '@/pages/PairPage'
 import { PlanPage } from '@/pages/PlanPage'
+import { ShoppingPage } from '@/pages/ShoppingPage'
 import { StatsPage } from '@/pages/StatsPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TodayPage } from '@/pages/TodayPage'
@@ -28,6 +29,7 @@ export default function App() {
                 <Route path="hafta" element={<WeekPage />} />
                 <Route path="takvim" element={<CalendarPage />} />
                 <Route path="plan/:id" element={<PlanPage />} />
+                <Route path="eksikler" element={<ShoppingPage />} />
                 <Route path="istatistik" element={<StatsPage />} />
                 <Route path="ayarlar" element={<SettingsPage />} />
               </Route>

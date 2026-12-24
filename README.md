@@ -140,4 +140,5 @@ Telefon kaybı ya da link sızıntısı durumunda:
 
 Davranış: özetler Ayarlar'daki saatlerde (10 dk tolerans), plan hatırlatmaları kategori süresine göre
 başlamadan önce, ödeme hatırlatmaları "kaç gün önce" ayarına göre o gün 09:00'dan sonra bir kez gelir.
+Eksik listesi boş değilse Ayarlar'daki eksik listesi saatlerinde (varsayılan 18:00) hatırlatma gelir.
 Sessiz saatlerde gönderilmez; plan henüz başlamadıysa sessiz saat bitince hatırlatma gider.

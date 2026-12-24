@@ -40,3 +40,8 @@ from w, lateral (values
   ('Spor salonu',            'ertelenebilir',                       w.mon + 1, time '19:00', time '20:00', null, 'Mahalle spor salonu', null, null, 'pending', null, 15),
   ('Odayı topla',            'ertelenebilir',                       w.mon + 5, null, null, 'Hafta sonu işi', null, null, null, 'pending', null, null)
 ) as p(title, category, date, start_time, end_time, details, location, url, amount, status, done_at, remind_before_min);
+
+insert into public.shopping_items (owner_id, title, bought_at) values
+  ('00000000-0000-0000-0000-0000000000a1', 'Süt', null),
+  ('00000000-0000-0000-0000-0000000000a1', 'Çöp poşeti', null),
+  ('00000000-0000-0000-0000-0000000000a1', 'Ekmek', now());

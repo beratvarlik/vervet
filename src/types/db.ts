@@ -264,6 +264,7 @@ export type Database = {
           quiet_end: string
           quiet_start: string
           remind_defaults: Json
+          shopping_times: Json
           updated_at: string
         }
         Insert: {
@@ -276,6 +277,7 @@ export type Database = {
           quiet_end?: string
           quiet_start?: string
           remind_defaults?: Json
+          shopping_times?: Json
           updated_at?: string
         }
         Update: {
@@ -288,6 +290,34 @@ export type Database = {
           quiet_end?: string
           quiet_start?: string
           remind_defaults?: Json
+          shopping_times?: Json
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      shopping_items: {
+        Row: {
+          bought_at: string | null
+          created_at: string
+          id: string
+          owner_id: string
+          title: string
+          updated_at: string
+        }
+        Insert: {
+          bought_at?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string
+          title: string
+          updated_at?: string
+        }
+        Update: {
+          bought_at?: string | null
+          created_at?: string
+          id?: string
+          owner_id?: string
+          title?: string
           updated_at?: string
         }
         Relationships: []

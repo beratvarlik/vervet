@@ -6,6 +6,7 @@ import { CategoryFilterChips } from '@/components/CategoryFilterChips'
 import { DayStrip } from '@/components/DayStrip'
 import { PlanCard } from '@/components/PlanCard'
 import { CardListSkeleton, EmptyState, ErrorState } from '@/components/QueryStates'
+import { TodayShopping } from '@/components/TodayShopping'
 import { Button } from '@/components/ui/button'
 import { useCategoryFilter } from '@/lib/category-filter'
 import {
@@ -141,10 +142,13 @@ export function TodayPage() {
               <PlanCard key={plan.id} plan={plan} />
             ))}
           </Section>
-
-          <Finished plans={groups.finished} />
         </>
       )}
+
+      {/* Eksik listesi güne bağlı değildir; yalnızca bugünde, plan filtrelerinden bağımsız görünür. */}
+      {isToday && <TodayShopping />}
+
+      {groups && <Finished plans={groups.finished} />}
     </div>
   )
 }
