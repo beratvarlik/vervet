@@ -183,8 +183,8 @@ function DayCell({ iso, inMonth, isToday, plans, loading, onOpen }: DayCellProps
       onClick={onOpen}
       aria-label={`${formatDayLongISO(iso)}, ${plans.length} plan${hasPayment ? ', ödeme var' : ''}`}
       className={cn(
-        'relative flex min-h-16 flex-col items-center gap-1 bg-background px-0.5 pt-1.5 pb-1.5 text-sm transition-colors active:bg-accent',
-        !inMonth && 'text-muted-foreground opacity-45',
+        'relative flex min-h-16 flex-col items-center gap-1 px-0.5 pt-1.5 pb-1.5 text-sm transition-colors active:bg-accent',
+        inMonth ? 'bg-card' : 'bg-muted text-muted-foreground dark:bg-background',
       )}
     >
       <span

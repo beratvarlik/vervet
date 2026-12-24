@@ -52,7 +52,7 @@ export function DayStrip({ selected, today, onSelect }: DayStripProps) {
                   : 'text-foreground',
             )}
           >
-            <span className="text-xs opacity-80">{formatWeekdayShort(iso)}</span>
+            <span className="text-xs">{formatWeekdayShort(iso)}</span>
             <span className="text-base font-semibold tabular-nums">{formatDayNumber(iso)}</span>
           </button>
         )

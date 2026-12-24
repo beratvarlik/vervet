@@ -3,12 +3,18 @@
 @import "shadcn/tailwind.css";
 @import "@fontsource-variable/geist";
 
-/* Koyu tema: .dark sınıfı değil, sistem ayarı (prefers-color-scheme) izlenir. */
+/* Beyaz + turuncu; sistem koyu moddayken lacivert-gri + krem. .dark sınıfı değil, prefers-color-scheme izlenir. */
 @custom-variant dark (@media (prefers-color-scheme: dark));
 
 @theme inline {
   --font-heading: var(--font-sans);
   --font-sans: 'Geist Variable', sans-serif;
+  --color-stat-done: var(--stat-done);
+  --color-stat-snoozed: var(--stat-snoozed);
+  --color-stat-open: var(--stat-open);
+  --color-stat-missed: var(--stat-missed);
+  --color-brand: var(--brand);
+  --color-overlay: var(--overlay);
   --color-ring: var(--ring);
   --color-input: var(--input);
   --color-border: var(--border);
@@ -40,64 +46,79 @@
   --spacing-safe-right: env(safe-area-inset-right);
 }
 
-/* Açık tema (varsayılan) */
 :root {
   color-scheme: light dark;
-  --background: oklch(0.985 0.004 90);
-  --foreground: oklch(0.2 0.02 270);
+  --background: oklch(1 0 0);
+  --foreground: oklch(0.23 0.02 50);
   --card: oklch(1 0 0);
-  --card-foreground: oklch(0.2 0.02 270);
+  --card-foreground: oklch(0.23 0.02 50);
   --popover: oklch(1 0 0);
-  --popover-foreground: oklch(0.2 0.02 270);
-  --primary: oklch(0.55 0.19 275);
-  --primary-foreground: oklch(0.985 0 0);
-  --secondary: oklch(0.96 0.01 270);
-  --secondary-foreground: oklch(0.25 0.03 270);
-  --muted: oklch(0.96 0.006 270);
-  --muted-foreground: oklch(0.52 0.02 270);
-  --accent: oklch(0.94 0.03 275);
-  --accent-foreground: oklch(0.3 0.08 275);
-  --destructive: oklch(0.577 0.245 27.325);
-  --border: oklch(0.91 0.01 270);
-  --input: oklch(0.91 0.01 270);
-  --ring: oklch(0.65 0.15 275);
+  --popover-foreground: oklch(0.23 0.02 50);
+  /* Logo turuncusu: yalnızca yazısız öğelerde (+ butonu, şu an çizgisi). */
+  --brand: #f26a0a;
+  /* Üstünde beyaz yazı 4.5:1 kontrastı geçen koyu turuncu. */
+  --primary: #cf4a00;
+  --primary-foreground: oklch(1 0 0);
+  --secondary: oklch(0.955 0.025 60);
+  --secondary-foreground: oklch(0.38 0.09 45);
+  --muted: oklch(0.965 0.006 60);
+  --muted-foreground: oklch(0.49 0.025 50);
+  --accent: oklch(0.955 0.03 60);
+  --accent-foreground: oklch(0.4 0.1 45);
+  --destructive: oklch(0.52 0.2 18);
+  --border: oklch(0.905 0.012 60);
+  --input: oklch(0.905 0.012 60);
+  --ring: oklch(0.68 0.18 47);
+  --selection: oklch(0.88 0.08 60);
+  --overlay: oklch(0.23 0.02 50 / 40%);
   --radius: 0.75rem;
-  /* Kategori renkleri (src/lib/categories.ts) */
-  --cat-ders: oklch(0.58 0.17 245);
-  --cat-duzenli-odeme: oklch(0.6 0.14 185);
-  --cat-duzenli-kazanc: oklch(0.6 0.15 125);
-  --cat-odeme: oklch(0.62 0.16 150);
-  --cat-onemli: oklch(0.62 0.21 25);
-  --cat-ertelenebilir: oklch(0.7 0.14 75);
+  /* Kategori renkleri (src/lib/categories.ts): turuncunun yanında durup birbirinden ayrışan tonlar. */
+  --cat-ders: oklch(0.5 0.1 250);
+  --cat-duzenli-odeme: oklch(0.43 0.07 50);
+  --cat-duzenli-kazanc: oklch(0.52 0.11 135);
+  --cat-odeme: oklch(0.55 0.115 80);
+  --cat-onemli: oklch(0.54 0.2 25);
+  --cat-ertelenebilir: oklch(0.55 0.02 60);
+  /* İstatistik çubuğu: koyuluk farkı da ayırt ettirir. */
+  --stat-done: var(--brand);
+  --stat-snoozed: oklch(0.83 0.1 70);
+  --stat-open: oklch(0.87 0.015 60);
+  --stat-missed: oklch(0.35 0.03 50);
 }
 
-/* Koyu tema: sistem ayarı koyuysa */
+/* Koyu tema: lacivert-gri zemin, krem tuşlar. Siyah + turuncu bilerek kullanılmaz. */
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: oklch(0.16 0.015 270);
-    --foreground: oklch(0.96 0.005 270);
-    --card: oklch(0.21 0.02 270);
-    --card-foreground: oklch(0.96 0.005 270);
-    --popover: oklch(0.21 0.02 270);
-    --popover-foreground: oklch(0.96 0.005 270);
-    --primary: oklch(0.7 0.16 275);
-    --primary-foreground: oklch(0.15 0.03 270);
-    --secondary: oklch(0.27 0.025 270);
-    --secondary-foreground: oklch(0.96 0.005 270);
-    --muted: oklch(0.27 0.02 270);
-    --muted-foreground: oklch(0.72 0.02 270);
-    --accent: oklch(0.3 0.05 275);
-    --accent-foreground: oklch(0.96 0.005 270);
-    --destructive: oklch(0.704 0.191 22.216);
-    --border: oklch(1 0 0 / 10%);
-    --input: oklch(1 0 0 / 15%);
-    --ring: oklch(0.6 0.14 275);
-    --cat-ders: oklch(0.72 0.14 245);
-    --cat-duzenli-odeme: oklch(0.74 0.12 185);
-    --cat-duzenli-kazanc: oklch(0.76 0.14 125);
-    --cat-odeme: oklch(0.75 0.15 150);
-    --cat-onemli: oklch(0.72 0.17 25);
-    --cat-ertelenebilir: oklch(0.8 0.13 75);
+    --background: oklch(0.2 0.018 258);
+    --foreground: oklch(0.95 0.006 80);
+    --card: oklch(0.25 0.02 258);
+    --card-foreground: oklch(0.95 0.006 80);
+    --popover: oklch(0.25 0.02 258);
+    --popover-foreground: oklch(0.95 0.006 80);
+    --brand: oklch(0.92 0.025 80);
+    --primary: oklch(0.92 0.025 80);
+    --primary-foreground: oklch(0.24 0.02 258);
+    --secondary: oklch(0.33 0.025 258);
+    --secondary-foreground: oklch(0.93 0.01 80);
+    --muted: oklch(0.3 0.02 258);
+    --muted-foreground: oklch(0.76 0.015 258);
+    --accent: oklch(0.33 0.025 258);
+    --accent-foreground: oklch(0.93 0.01 80);
+    --destructive: oklch(0.7 0.18 18);
+    --border: oklch(0.36 0.02 258);
+    --input: oklch(0.41 0.022 258);
+    --ring: oklch(0.8 0.04 258);
+    --selection: oklch(0.45 0.05 258);
+    --overlay: oklch(0 0 0 / 65%);
+    --cat-ders: oklch(0.74 0.1 250);
+    --cat-duzenli-odeme: oklch(0.72 0.08 50);
+    --cat-duzenli-kazanc: oklch(0.76 0.13 135);
+    --cat-odeme: oklch(0.8 0.13 85);
+    --cat-onemli: oklch(0.7 0.18 25);
+    --cat-ertelenebilir: oklch(0.72 0.015 60);
+    --stat-snoozed: oklch(0.74 0.09 240);
+    --stat-open: oklch(0.45 0.02 258);
+    --stat-missed: oklch(0.64 0.09 20);
   }
 }
 
@@ -117,6 +138,18 @@
   }
   body {
     @apply bg-background text-foreground;
+    accent-color: var(--primary);
+    caret-color: var(--primary);
+    scrollbar-color: var(--border) transparent;
     overscroll-behavior-y: none;
+  }
+  ::selection {
+    background: var(--selection);
+    color: var(--foreground);
+  }
+  a:focus-visible,
+  button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
   }
 }

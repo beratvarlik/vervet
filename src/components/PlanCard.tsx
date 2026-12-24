@@ -23,21 +23,14 @@ export function PlanCard({ plan, badge, hideTime, className }: PlanCardProps) {
     <Link
       to={`/plan/${plan.id}`}
       className={cn(
-        'flex min-h-14 items-stretch gap-3 rounded-xl border bg-card p-3 text-card-foreground transition-colors active:bg-accent',
-        finished && 'opacity-60',
+        'flex min-h-14 items-start gap-3 rounded-xl border bg-card p-3 text-card-foreground transition-colors active:bg-accent',
+        finished && 'opacity-70',
         className,
       )}
     >
-      <span
-        className="w-1 shrink-0 rounded-full"
-        style={{ backgroundColor: meta.color }}
-        aria-hidden
-      />
+      <Icon className="mt-0.5 size-5 shrink-0" style={{ color: meta.color }} aria-label={meta.label} />
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
-          <Icon className="size-4 shrink-0" style={{ color: meta.color }} aria-label={meta.label} />
-          <span className={cn('truncate font-medium', finished && 'line-through')}>{plan.title}</span>
-        </div>
+        <p className={cn('truncate font-medium', finished && 'line-through')}>{plan.title}</p>
         <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-0.5 text-sm text-muted-foreground">
           {!hideTime && timeLabel(plan) && <span className="tabular-nums">{timeLabel(plan)}</span>}
           {plan.location && (

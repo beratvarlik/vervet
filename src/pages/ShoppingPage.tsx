@@ -22,7 +22,7 @@ export function ShoppingPage() {
 
   return (
     <div className="pb-8">
-      <div className="sticky top-0 z-10 border-b bg-background/95 px-4 py-3 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b bg-background px-4 py-3">
         <AddForm />
       </div>
 

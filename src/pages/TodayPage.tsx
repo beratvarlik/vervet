@@ -53,7 +53,7 @@ export function TodayPage() {
 
   return (
     <div className="pb-28">
-      <div className="sticky top-0 z-10 border-b bg-background/95 backdrop-blur">
+      <div className="sticky top-0 z-10 border-b bg-background">
         <DayStrip selected={day} today={now.today} onSelect={selectDay} />
         <CategoryFilterChips
           selected={filter.selected}
@@ -230,8 +230,8 @@ function NowLine({ minutes }: { minutes: number }) {
       className="flex items-center gap-2 text-xs font-semibold text-primary"
     >
       <span className="w-12 shrink-0 text-right tabular-nums">{minutesToTime(minutes)}</span>
-      <span className="size-2 shrink-0 rounded-full bg-primary" aria-hidden />
-      <span className="h-px flex-1 bg-primary" aria-hidden />
+      <span className="size-2 shrink-0 rounded-full bg-brand" aria-hidden />
+      <span className="h-px flex-1 bg-brand" aria-hidden />
     </div>
   )
 }

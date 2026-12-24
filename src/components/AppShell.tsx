@@ -35,14 +35,14 @@ function Shell() {
       </main>
 
       {/* Sağ altta + butonu: tab bar'ın (56px + safe-area) hemen üstünde. */}
-      {/* Eksik listesinin kendi ekleme alanı var; orada plan butonu gösterilmez. */}
-      {pathname !== '/eksikler' && (
+      {/* Eksik listesinin kendi ekleme alanı, gün sonunun altta Kaydet çubuğu var; orada gösterilmez. */}
+      {pathname !== '/eksikler' && pathname !== '/gun-sonu' && (
         <Button
           type="button"
           size="icon"
           aria-label="Plan ekle"
           onClick={addPlan}
-          className="absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] size-14 rounded-full shadow-lg"
+          className="absolute right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(3.5rem+env(safe-area-inset-bottom)+1rem)] size-14 rounded-full bg-brand shadow-lg hover:bg-brand/90"
         >
           <Plus className="size-7" aria-hidden />
         </Button>

@@ -36,7 +36,7 @@ export function DeletePlanSheet({ plan, open, onOpenChange }: DeletePlanSheetPro
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>Plan silinsin mi?</DrawerTitle>
-          <DrawerDescription>{plan.title} — bu işlem geri alınamaz.</DrawerDescription>
+          <DrawerDescription>“{plan.title}” kalıcı olarak silinecek.</DrawerDescription>
         </DrawerHeader>
         <div className="flex flex-col gap-2 px-4 pb-[max(1rem,env(safe-area-inset-bottom))]">
           {del.isError && (

@@ -87,3 +87,11 @@ export const CATEGORY_ORDER: readonly PlanCategory[] = [
   'duzenli_kazanc',
   'ertelenebilir',
 ]
+
+/** Kategori renginin açık zemini ve ince çerçevesi (seçili çip, hafta bloğu). Yazı koyu kalır. */
+export function categoryTint(color: string) {
+  return {
+    backgroundColor: `color-mix(in oklab, ${color} 14%, var(--card))`,
+    borderColor: `color-mix(in oklab, ${color} 55%, var(--card))`,
+  }
+}

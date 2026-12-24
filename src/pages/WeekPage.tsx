@@ -6,7 +6,7 @@ import { CategoryFilterChips } from '@/components/CategoryFilterChips'
 import { ErrorState } from '@/components/QueryStates'
 import { Button } from '@/components/ui/button'
 import { Skeleton } from '@/components/ui/skeleton'
-import { CATEGORIES } from '@/lib/categories'
+import { CATEGORIES, categoryTint } from '@/lib/categories'
 import { useCategoryFilter } from '@/lib/category-filter'
 import {
   addDaysISO,
@@ -175,7 +175,7 @@ export function WeekPage() {
               </div>
 
               <div className="grid border-t" style={{ gridTemplateColumns: GRID_COLUMNS }}>
-                <div className="sticky left-0 z-10 flex items-center justify-center bg-background px-0.5 text-center text-[10px] leading-tight text-muted-foreground">
+                <div className="sticky left-0 z-10 flex items-center justify-center bg-background px-0.5 text-center text-[11px] leading-tight text-muted-foreground">
                   Tüm gün
                 </div>
                 {days.map((iso) => {
@@ -195,7 +195,7 @@ export function WeekPage() {
               </div>
               {hasPayments && (
                 <div className="grid border-t" style={{ gridTemplateColumns: GRID_COLUMNS }}>
-                  <div className="sticky left-0 z-10 flex items-center justify-center bg-background px-0.5 text-center text-[10px] leading-tight text-muted-foreground">
+                  <div className="sticky left-0 z-10 flex items-center justify-center bg-background px-0.5 text-center text-[11px] leading-tight text-muted-foreground">
                     Ödeme
                   </div>
                   {days.map((iso) => (
@@ -219,7 +219,7 @@ export function WeekPage() {
                 {Array.from({ length: HOURS + 1 }, (_, i) => (
                   <span
                     key={i}
-                    className="absolute right-1 text-[11px] text-muted-foreground tabular-nums"
+                    className="absolute right-1 text-xs text-muted-foreground tabular-nums"
                     style={{
                       top: i * HOUR_HEIGHT,
                       transform: i === 0 ? undefined : i === HOURS ? 'translateY(-100%)' : 'translateY(-50%)',
@@ -250,8 +250,8 @@ export function WeekPage() {
                         style={{ top: minutesToPx(now.minutes, HOUR_HEIGHT) }}
                         aria-hidden
                       >
-                        <span className="-ml-1 size-2 rounded-full bg-primary" />
-                        <span className="h-px flex-1 bg-primary" />
+                        <span className="-ml-1 size-2 rounded-full bg-brand" />
+                        <span className="h-px flex-1 bg-brand" />
                       </div>
                     )}
                   </div>
@@ -265,13 +265,6 @@ export function WeekPage() {
   )
 }
 
-function blockStyle(color: string) {
-  return {
-    backgroundColor: `color-mix(in oklab, ${color} 22%, var(--card))`,
-    borderLeft: `3px solid ${color}`,
-  }
-}
-
 function PlanBlock({ block }: { block: ReturnType<typeof layoutDayBlocks>[number] }) {
   const { plan, start, end, column, columns } = block
   const meta = CATEGORIES[plan.category]
@@ -281,15 +274,15 @@ function PlanBlock({ block }: { block: ReturnType<typeof layoutDayBlocks>[number
       to={`/plan/${plan.id}`}
       aria-label={[plan.title, timeLabel(plan)].filter(Boolean).join(', ')}
       className={cn(
-        'absolute overflow-hidden rounded-md px-1.5 py-1 text-foreground shadow-sm',
-        finished && 'opacity-55',
+        'absolute overflow-hidden rounded-md border px-1.5 py-1 text-foreground',
+        finished && 'opacity-70',
       )}
       style={{
         top: minutesToPx(start, HOUR_HEIGHT) + 1,
         height: ((end - start) / 60) * HOUR_HEIGHT - 2,
         left: `calc(${(column / columns) * 100}% + 1px)`,
         width: `calc(${100 / columns}% - 2px)`,
-        ...blockStyle(meta.color),
+        ...categoryTint(meta.color),
       }}
     >
       <span
@@ -297,7 +290,7 @@ function PlanBlock({ block }: { block: ReturnType<typeof layoutDayBlocks>[number
       >
         {plan.title}
       </span>
-      <span className="block truncate text-[11px] leading-tight text-muted-foreground tabular-nums">
+      <span className="block truncate text-xs leading-tight text-foreground/75 tabular-nums">
         {timeLabel(plan)}
       </span>
     </Link>
@@ -311,10 +304,10 @@ function AllDayPill({ plan }: { plan: Plan }) {
     <Link
       to={`/plan/${plan.id}`}
       className={cn(
-        'flex min-h-7 items-center truncate rounded px-1.5 text-xs font-medium text-foreground',
-        finished && 'line-through opacity-55',
+        'flex min-h-7 items-center truncate rounded border px-1.5 text-xs font-medium text-foreground',
+        finished && 'line-through opacity-70',
       )}
-      style={blockStyle(meta.color)}
+      style={categoryTint(meta.color)}
     >
       <span className="truncate">{plan.title}</span>
     </Link>

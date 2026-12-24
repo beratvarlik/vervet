@@ -12,7 +12,7 @@ import {
   DrawerTitle,
 } from '@/components/ui/drawer'
 import { Field, Input, Textarea } from '@/components/ui/field'
-import { CATEGORIES, CATEGORY_ORDER, type PlanCategory } from '@/lib/categories'
+import { CATEGORIES, CATEGORY_ORDER, categoryTint, type PlanCategory } from '@/lib/categories'
 import { formatDayLongISO } from '@/lib/date'
 import {
   emptyFormValues,
@@ -125,13 +125,10 @@ function PlanForm({ target, onClose }: { target: PlanSheetTarget; onClose: () =>
                       type="button"
                       aria-pressed={active}
                       onClick={() => field.onChange(c)}
-                      className={cn(
-                        'inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors',
-                        active ? 'border-transparent text-white' : 'bg-background text-foreground',
-                      )}
-                      style={active ? { backgroundColor: meta.color } : undefined}
+                      className="inline-flex min-h-11 items-center gap-1.5 rounded-full border bg-background px-3.5 text-sm font-medium text-foreground transition-colors"
+                      style={active ? categoryTint(meta.color) : undefined}
                     >
-                      <Icon className="size-4" style={active ? undefined : { color: meta.color }} aria-hidden />
+                      <Icon className="size-4" style={{ color: meta.color }} aria-hidden />
                       {meta.label}
                     </button>
                   )

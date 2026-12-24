@@ -20,10 +20,10 @@ import { cn } from '@/lib/utils'
 type Period = 'week' | 'month'
 
 const SEGMENTS = [
-  { key: 'done', label: 'Zamanında yapıldı', color: 'bg-emerald-500' },
-  { key: 'snoozedDone', label: 'Erteleyerek yapıldı', color: 'bg-sky-500' },
-  { key: 'open', label: 'Bekliyor', color: 'bg-amber-400' },
-  { key: 'missed', label: 'Yapılmadı', color: 'bg-rose-500' },
+  { key: 'done', label: 'Zamanında yapıldı', color: 'bg-stat-done' },
+  { key: 'snoozedDone', label: 'Erteleyerek yapıldı', color: 'bg-stat-snoozed' },
+  { key: 'open', label: 'Bekliyor', color: 'bg-stat-open' },
+  { key: 'missed', label: 'Yapılmadı', color: 'bg-stat-missed' },
 ] as const
 
 export function StatsPage() {
@@ -44,7 +44,7 @@ export function StatsPage() {
   const { data, isPending, isError, refetch } = usePlanStats(from, to, today)
 
   return (
-    <div className="flex flex-col gap-4 p-4 pb-8">
+    <div className="flex flex-col gap-4 p-4 pb-28">
       <div role="group" aria-label="Dönem" className="grid grid-cols-2 gap-1 rounded-xl bg-muted p-1">
         {(['week', 'month'] as const).map((p) => (
           <button
@@ -112,7 +112,7 @@ function Bar({ counts }: { counts: Counts }) {
   return (
     <div className="flex h-2.5 overflow-hidden rounded-full bg-muted" aria-hidden>
       {SEGMENTS.map((s) => (
-        <div key={s.key} className={s.color} style={{ width: `${percent(counts[s.key], counts.total)}%` }} />
+        <div key={s.key} className={s.color} style={{ flex: `${counts[s.key]} 0 0` }} />
       ))}
     </div>
   )
@@ -122,15 +122,11 @@ function Overview({ counts }: { counts: Counts }) {
   const completed = counts.done + counts.snoozedDone
   return (
     <section className="flex flex-col gap-4 rounded-xl border bg-card p-4">
-      <div className="flex items-end justify-between">
-        <div>
-          <p className="text-sm text-muted-foreground">Toplam plan</p>
-          <p className="text-3xl font-semibold tabular-nums">{counts.total}</p>
-        </div>
-        <div className="text-right">
-          <p className="text-sm text-muted-foreground">Gerçekleşen</p>
-          <p className="text-3xl font-semibold tabular-nums">%{percent(completed, counts.total)}</p>
-        </div>
+      <div className="flex items-baseline justify-between gap-3">
+        <h2 className="font-semibold tabular-nums">
+          {counts.total} plandan {completed} tanesi yapıldı
+        </h2>
+        <span className="font-semibold text-primary tabular-nums">%{percent(completed, counts.total)}</span>
       </div>
       <Bar counts={counts} />
       <ul className="flex flex-col gap-2">

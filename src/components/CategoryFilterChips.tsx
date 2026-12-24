@@ -1,4 +1,4 @@
-import { CATEGORIES, CATEGORY_ORDER, type PlanCategory } from '@/lib/categories'
+import { CATEGORIES, CATEGORY_ORDER, categoryTint, type PlanCategory } from '@/lib/categories'
 import { cn } from '@/lib/utils'
 
 type CategoryFilterChipsProps = {
@@ -52,13 +52,9 @@ function Chip({ active, onClick, color, children }: ChipProps) {
       onClick={onClick}
       className={cn(
         'inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border px-4 text-sm font-medium whitespace-nowrap transition-colors',
-        active ? 'border-transparent bg-primary text-primary-foreground' : 'bg-card text-foreground',
+        active && !color ? 'border-transparent bg-primary text-primary-foreground' : 'bg-card text-foreground',
       )}
-      style={
-        active && color
-          ? { backgroundColor: `color-mix(in oklab, ${color} 22%, var(--background))`, borderColor: color, color: 'var(--foreground)' }
-          : undefined
-      }
+      style={active && color ? categoryTint(color) : undefined}
     >
       {children}
     </button>

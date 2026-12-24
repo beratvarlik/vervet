@@ -16,7 +16,7 @@ export function TabBar() {
   return (
     <nav
       aria-label="Ana gezinme"
-      className="shrink-0 border-t bg-background/95 pb-safe-bottom backdrop-blur"
+      className="shrink-0 border-t bg-background pb-safe-bottom"
     >
       <ul className="grid grid-cols-6 pl-safe-left pr-safe-right">
         {tabs.map(({ to, label, icon: Icon, end }) => (
